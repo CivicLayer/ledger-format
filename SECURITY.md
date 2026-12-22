@@ -1,7 +1,5 @@
 # Security policy
 
-Status: DRAFT. The reporting address and response times below are placeholders until the maintainer confirms them.
-
 ## Scope
 
 In scope: this repository. That is the format specification, the test vectors and the verifier code.
@@ -18,7 +16,7 @@ Of most interest:
 
 ## Reporting
 
-Report privately to: `TO BE CONFIRMED BEFORE PUBLICATION`.
+Report privately through GitHub: open the **Security** tab of this repository, [github.com/CivicLayer/ledger-format](https://github.com/CivicLayer/ledger-format/security), and choose **Report a vulnerability**. The report is visible only to the maintainers.
 
 Please do not open a public issue for a suspected vulnerability.
 
@@ -26,7 +24,7 @@ Include the input that shows the problem, the verifier version and what you expe
 
 ## What to expect
 
-`TO BE CONFIRMED BEFORE PUBLICATION`: acknowledgement time, and how fixes and advisories are published.
+A report is acknowledged within 7 days. A confirmed problem is fixed in a new release and described in a GitHub security advisory on this repository.
 
 This project is maintained by a small team. There is no bug bounty.
 
