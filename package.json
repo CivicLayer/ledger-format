@@ -1,0 +1,19 @@
+{
+  "name": "consentos-ledger-verifier",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference verifier for the ConsentOS ledger format: canonical bytes, strict Ed25519 checks and hash chain verification.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20.0.0" },
+  "bin": { "consentos-ledger-verify": "dist/cli.js" },
+  "exports": { ".": "./dist/index.js" },
+  "files": ["dist", "spec", "LICENSE", "README.md", "SECURITY.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "@noble/curves": "1.9.7" },
+  "devDependencies": { "typescript": "5.9.3", "vitest": "4.1.9", "@types/node": "^20" }
+}
