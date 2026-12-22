@@ -1,14 +1,14 @@
 # ConsentOS ledger verifier
 
-## Status
-
-Public draft, version 0.1.0, open for review. It has not had an external security review.
-
-**The ConsentOS service does not yet export ledger records and chain rows.** The export format this tool reads (`consentos-ledger-export-1`) is defined in the spec appendix and exercised by the test vectors and synthetic samples, but no customer can download one today. The one signed artefact a customer can take out of the service now is the evidence pack bundle, which this tool also checks. The ledger export is planned work.
-
 A reference verifier for the ConsentOS ledger format. It rebuilds the exact bytes a consent record was signed over, checks the Ed25519 signature under a strict profile, and walks an organisation's hash chain. The format is defined in [spec/SPEC.md](spec/SPEC.md). Test vectors are in [spec/vectors](spec/vectors).
 
-ConsentOS is consent infrastructure for organisations subject to India's Digital Personal Data Protection Act, 2023. It is operated by CivicLayer Technologies Private Limited.
+ConsentOS is consent record infrastructure built for India's Digital Personal Data Protection Act, 2023. It is operated by CivicLayer Technologies Private Limited.
+
+## Status
+
+Public draft, version 0.1.0, open for review. No external security review has been done.
+
+**The ConsentOS service does not yet export ledger records and chain rows.** No customer can download one today. The export format this tool reads, `consentos-ledger-export-1`, is defined in the spec appendix and exercised only by the test vectors and synthetic samples. The one signed artefact a customer can take out of the service now is the evidence pack bundle. This tool checks that too. The ledger export is planned work.
 
 ## What a pass means, and what it does not
 
