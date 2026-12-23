@@ -77,6 +77,10 @@ if (!verdict.verified) console.log(verdict.results.filter((r) => r.status !== "p
 
 An implementation in any language conforms to the format when it produces the listed bytes for every accepted input in the vectors file and refuses every refused input. `npm test` runs this verifier against them.
 
+## Contributing and roadmap
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [ROADMAP.md](ROADMAP.md). An independent implementation in another language is the contribution this project most needs.
+
 ## Licence
 
 Code, JSON Schema and test vectors: Apache License 2.0 ([LICENSE](LICENSE)). Specification text: Creative Commons Attribution 4.0 International ([spec/LICENSE](spec/LICENSE)).
