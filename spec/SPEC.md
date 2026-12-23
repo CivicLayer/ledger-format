@@ -389,6 +389,8 @@ Given rows 1 to n of one organisation's chain, the records they cover, and the s
 2. For each chain row in order, check that `seq` increases by exactly 1 from 1, that `record_sha256` equals the value computed in step 1 for the record it names, and that `prev_chain_sha256` is `"genesis"` for row 1 and the previous row's `chain_sha256` otherwise.
 3. Rebuild each chain row's canonical bytes, check its signature, and compute its `chain_sha256`.
 4. For a 1.2 grant, check that the artifact's `grant_event_id` names its grant event, that both carry the same `language_evidence_sha256`, and that the hash equals the hash of the evidence supplied (section 7).
+5. For a 1.2 withdrawal, check that `original_grant_event_id` names the grant event of the same `artifact_id`, and that the withdrawal's `language_evidence_sha256` equals that grant event's. When the grant event is not supplied, report the check as not made.
+6. Check that every record supplied is named by exactly one chain row. Two rows that name the same record are a failure. A record that no row names is reported as not checked, never as verified.
 
 Report each failure separately and continue. A verifier MUST NOT stop at the first failure, and MUST NOT report a chain as checked when any row was skipped.
 

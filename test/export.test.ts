@@ -15,6 +15,7 @@ import {
   verifyEvidencePack,
   verifyLedgerExport,
   withdrawalCanonical,
+  withdrawalCanonicalV12,
   type ExportChainRow,
   type ExportRecord,
   type LedgerExport,
@@ -221,6 +222,54 @@ describe("strict Ed25519", () => {
     identity[0] = 1;
     const message = new Uint8Array([1]);
     expect(await verifyEd25519Strict(encodeBase64Url(identity), sign(message), message)).toBe(false);
+  });
+});
+
+describe("1.2 withdrawal binding", () => {
+  async function withWithdrawal(change: Record<string, unknown> = {}, includeGrant = true): Promise<LedgerExport> {
+    const evidenceSha = await sha256Hex(languageEvidenceCanonical(EVIDENCE as never));
+    const artifact12 = {
+      artifact_id: id(12), org_id: ORG, principal_email: "principal.three@sandbox.invalid", purpose_code: "marketing_email",
+      mechanism: "api_call", granted_at: "2026-10-17T05:00:02.000Z", expires_at: null, notice_version_id: id(20),
+      notice_sha256: hash("a"), grant_event_id: id(32), language_evidence_sha256: evidenceSha, key_id: KEY_ID,
+    };
+    const event12 = {
+      event_id: id(32), artifact_id: id(12), org_id: ORG, mechanism: "api_call",
+      created_at: "2026-10-17T05:00:02.000Z", language_evidence_sha256: evidenceSha, key_id: KEY_ID,
+    };
+    const withdrawal12 = {
+      event_id: id(33), artifact_id: id(12), org_id: ORG, actor: "data_principal", mechanism: "withdrawal_form",
+      requested_at: "2026-11-02T04:00:00.000Z", created_at: "2026-11-02T04:00:01.000Z",
+      original_grant_event_id: id(32), language_evidence_sha256: evidenceSha, key_id: KEY_ID, ...change,
+    };
+    const items = [
+      await built("artifact-1.2", artifact12, artifactCanonicalV12(artifact12)),
+      ...(includeGrant ? [await built("event-1.2", event12, eventCanonicalV12(event12), { language_evidence: EVIDENCE })] : []),
+      await built("withdrawal-1.2", withdrawal12, withdrawalCanonicalV12(withdrawal12 as never)),
+    ];
+    return { format: EXPORT_FORMAT, org_id: ORG, keys: [KEY], records: items.map((i) => i.record), chain: await chainOf(items) };
+  }
+
+  it("passes a withdrawal that names its artifact's grant event and evidence", async () => {
+    const verdict = await verifyLedgerExport(await withWithdrawal());
+    expect(verdict.verified).toBe(true);
+    expect(verdict.results.some((r) => r.check === "withdrawal grant binding" && r.status === "pass")).toBe(true);
+  });
+
+  it("fails a correctly signed withdrawal that carries a different evidence hash", async () => {
+    const verdict = await verifyLedgerExport(await withWithdrawal({ language_evidence_sha256: hash("9") }));
+    expect(reasons(verdict, "fail")).toContain("withdrawal_evidence_differs");
+  });
+
+  it("fails a correctly signed withdrawal that names another artifact's grant event", async () => {
+    const verdict = await verifyLedgerExport(await withWithdrawal({ artifact_id: id(13) }));
+    expect(reasons(verdict, "fail")).toContain("withdrawal_grant_differs");
+  });
+
+  it("reports the binding as not checked when the grant event is not supplied", async () => {
+    const verdict = await verifyLedgerExport(await withWithdrawal({}, false));
+    expect(reasons(verdict, "not_checked")).toContain("grant_event_not_supplied");
+    expect(verdict.verified).toBe(false);
   });
 });
 

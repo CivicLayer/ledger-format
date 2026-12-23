@@ -187,6 +187,21 @@ async function verifyEvidence(records: ReadonlyMap<string, VerifiedRecord>, sink
         sink("grant event binding", subject, bound ? "pass" : "fail", bound ? undefined : "grant_event_mismatch");
       }
     }
+    if (record.kind === "withdrawal-1.2") {
+      // A withdrawal must point at the grant event of the same artifact and carry that event's evidence hash.
+      const grantId = record.fields.original_grant_event_id;
+      const grant = records.get(`consent_events ${typeof grantId === "string" ? grantId : ""}`);
+      if (grant === undefined) {
+        sink("withdrawal grant binding", subject, "not_checked", "grant_event_not_supplied");
+      } else {
+        const reason = grant.record.kind !== "event-1.2" || grant.record.fields.artifact_id !== record.fields.artifact_id
+          ? "withdrawal_grant_differs"
+          : grant.record.fields.language_evidence_sha256 !== record.fields.language_evidence_sha256
+            ? "withdrawal_evidence_differs"
+            : undefined;
+        sink("withdrawal grant binding", subject, reason === undefined ? "pass" : "fail", reason);
+      }
+    }
   }
 }
 
